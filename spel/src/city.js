@@ -178,7 +178,7 @@ function props(C) {
   for (const [x, z] of [[-70, -112], [-84, -112], [-92, -98], [-88, -86], [-74, -86]]) tree(x, z, 1.15); for (let i = 0; i < 26; i++) { const x = -100 - R() * 70, z = -92 - R() * 80; if (free(x, z, 2)) (R() < .5 ? tree : pine)(x, z, 1 + R() * .5); } for (let i = 0; i < 46; i++) { const a = R() * 1.9 + 1.0, d = 96 + R() * 50, x = -190 + Math.cos(a) * d * .5 + R() * 120, z = 108 + R() * 44; if (free(x, z, 2)) (R() < .6 ? tree : pine)(x, z, 1.1 + R() * .6); }
   for (const [x, z] of [[-114, 70], [-99.5, 77]]) tree(x, z, .8);
   // Hamnen: pollare, kajkant, Lennusadamsbåten
-  G = C.at(164, -297); G.stone.box(164, -4, -298, 78, 4.1, 2.4, 0xa9a498); for (let i = 0; i < 9; i++) { const x = 132 + i * 8; G.flat.cyl(x, 0, -296, .3, .36, .75, 9, 0x2a2f3d); } for (const [x, z] of [[150, -273], [157, -272.4], [186, -273]]) { G.flat.box(x, 0, z, 5.4, 2.7, 2.5, [0x2f6fd6, 0xd2603f, 0x2f9e6b][(x | 0) % 3]); }
+  G = C.at(164, -297); G.stone.box(164, -4, -298, 78, 4.1, 2.4, 0xa9a498); for (let i = 0; i < 9; i++) { const x = 132 + i * 8; G.flat.cyl(x, 0, -296, .3, .36, .75, 9, 0x2a2f3d); } for (const [x, z] of [[150, -268.4], [157, -268], [186, -268.4]]) { G.flat.box(x, 0, z, 5.4, 2.7, 2.5, [0x2f6fd6, 0xd2603f, 0x2f9e6b][(x | 0) % 3]); }
 }
 // ---------- Bygg allt ----------
 export function buildCity(prog) {
