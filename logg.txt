@@ -1,0 +1,4 @@
+--------- beginning of main
+12-26 16:15:38.705  3841  3841 I TallinnSpel: LOG: SPELET ÄR IGÅNG
+12-26 16:16:03.578  3841  3841 I TallinnSpel: LOG: KLIVER AV BÅTEN
+tryck som behövdes: 1
