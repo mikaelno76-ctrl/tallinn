@@ -50,11 +50,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: Provbilder, path: prov/ }
-      - if: always()
-        run: |
-          cd prov && for f in *.png; do convert "$f" -resize 1100x -quality 80 "${f%.png}.jpg" && rm "$f"; done
-          git init -q && git checkout -q -b provbilder && git add -A && git -c user.name=prov -c user.email=prov@example.com commit -qm prov
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" provbilder
 
   slapp:
     needs: [bygg, prova]
