@@ -50,13 +50,14 @@ export class Hub {
     if (save.stage === 2) return Object.entries(QUESTS).filter(([k]) => !save.items[k]).map(([k, q]) => [q.x, q.z, k]); return [];
   }
   refresh() {
+    if (save.stage === 2 && Object.keys(QUESTS).every(k => save.items[k])) { save.stage = 3; store(); }
     this.vane.root.visible = save.stage >= 5; if (this.toomas) { this.scene.remove(this.toomas.root); this.toomas = null; } if (save.stage < 5) { this.toomas = makeToomas(save.items); this.toomas.root.position.set(TOO[0], 0, TOO[1]); this.scene.add(this.toomas.root); }
     const t = this.targets(); this.mk.forEach((m, i) => { m.visible = !!t[i] && t[i][2] !== 'kratt'; if (t[i]) m.position.set(t[i][0], walk(t[i][0], t[i][1], false).h, t[i][1]); }); this.flowKey = null; UI.items(); this.questText();
   }
   pickTarget() { const t = this.targets(); if (!t.length) return null; let b = null, bd = 1e9; for (const q of t) { const d = Math.hypot(q[0] - this.pos.x, q[1] - this.pos.z); if (d < bd) { bd = d; b = q; } } if (this.aim && t.some(q => q[2] === this.aim)) b = t.find(q => q[2] === this.aim); return b; }
   questText() {
     const s = save.stage; if (s === 0) UI.quest('Välkommen till Tallinn', 'Någon ropar på hjälp längre in på kajen'); if (s === 1) UI.quest('Till Rådhustorget', 'Följ de gyllene prickarna i snön'); if (s === 3) UI.quest('Alla saker hittade!', 'Skynda tillbaka till Vana Toomas på torget');
-    if (s === 2) { const t = this.pickTarget(), q = QUESTS[t[2]], n = Object.keys(QUESTS).filter(k => save.items[k]).length; UI.quest(`${q.t} <small style="opacity:.75">${n}/5</small>`, q.s); } if (s >= 5) UI.quest('Fri lek', `${save.facts.length}/${SIGHTS.length} platser, ${save.cats.length}/${CATS.length} katter, ${save.kohuke.length}/${KOHUKE.length} kohuke`);
+    if (s === 2 && this.pickTarget()) { const t = this.pickTarget(), q = QUESTS[t[2]], n = Object.keys(QUESTS).filter(k => save.items[k]).length; UI.quest(`${q.t} <small style="opacity:.75">${n}/5</small>`, q.s); } if (s >= 5) UI.quest('Fri lek', `${save.facts.length}/${SIGHTS.length} platser, ${save.cats.length}/${CATS.length} katter, ${save.kohuke.length}/${KOHUKE.length} kohuke`);
   }
   enter(o = {}) {
     U.lm.value = this.city.lm; U.lmR.value.copy(this.city.lmR); U.warm.value = 4.6; U.snow.value = 1; U.rimK.value = .32; U.rim.value.set(0x9db8ff); G.renderer.toneMappingExposure = 1.0;
@@ -127,8 +128,8 @@ export class Hub {
     else if (save.stage === 3) this.onQuest('final');
   }
   async got(k, w, t, s) { // en sak är hämtad
-    const nw = !save.items[k]; save.items[k] = 1; store(); this.refresh(); if (!nw) return; await wait(.6); sfx('fanfar'); UI.toast(k, t, s, 5000); if (w) UI.learnWord(w); const n = Object.keys(QUESTS).filter(q => save.items[q]).length; await wait(1.2);
-    if (n === 5) { save.stage = 3; this.aim = null; store(); this.refresh(); sfx('klocka', 1, 50); await talk([['kratt', 'Flaggan, svärdet, hatten, kompassen OCH modet! Alla fem!'], ['kratt', 'Klockan är snart åtta. Till torget, {namn}, så fort hjulen bär!']]); }
+    const nw = !save.items[k]; save.items[k] = 1; const n = Object.keys(QUESTS).filter(q => save.items[q]).length; if (n === 5 && save.stage === 2) { save.stage = 3; this.aim = null; } store(); this.refresh(); if (!nw) return; await wait(.6); sfx('fanfar'); UI.toast(k, t, s, 5000); if (w) UI.learnWord(w); await wait(1.2);
+    if (n === 5) { sfx('klocka', 1, 50); await talk([['kratt', 'Flaggan, svärdet, hatten, kompassen OCH modet! Alla fem!'], ['kratt', 'Klockan är snart åtta. Till torget, {namn}, så fort hjulen bär!']]); }
     else await say('kratt', ['Ett klart, fyra kvar! Mitt hö vibrerar av glädje.', 'Två av fem! Vet du hur skönt det är att ha nåt att göra?', 'Tre av fem! Mer än hälften. Jag har räknat två gånger.', 'Bara en kvar! Jag är så peppad att grytlocket skallrar.'][n - 1]);
   }
   resize(w, h) { this.camera.aspect = w / h; this.camera.fov = w / h > 1.9 ? 52 : 58; this.camera.updateProjectionMatrix(); }
